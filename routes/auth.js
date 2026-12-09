@@ -100,6 +100,26 @@ router.post('/login', async (req, res) => {
   }
 });
 
+
+// દરેક ઓનર અને તેમના ટર્ફની યાદી
+router.get('/owners-with-turfs', async (req, res) => {
+  try {
+    const owners = await User.find({ role: 'owner' }).select('-password');
+    
+    // દરેક ઓનર માટે તેમના ટર્ફ શોધો
+    const ownersWithTurfs = await Promise.all(owners.map(async (owner) => {
+      const turfs = await require('../models/Turf').find({ ownerId: owner._id }).select('name address');
+      return {
+        ...owner.toObject(),
+        turfs: turfs
+      };
+    }));
+
+    res.json({ data: ownersWithTurfs });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 // FCM ટોકન અપડેટ કરવા માટેનું API
 router.put('/fcm-token', async (req, res) => {
   try {
