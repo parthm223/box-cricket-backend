@@ -13,7 +13,8 @@ const turfSchema = new mongoose.Schema({
   eveningPrice: { type: Number, required: true }, // 👈 નવું
   isActive: { type: Boolean, default: true },
   rating: { type: Number, default: 0 },
-  reviewCount: { type: Number, default: 0 }
+  reviewCount: { type: Number, default: 0 },
+  ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Turf', turfSchema);

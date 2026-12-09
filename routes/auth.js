@@ -28,6 +28,40 @@ router.post('/register', async (req, res) => {
   }
 });
 
+// Admin દ્વારા નવો Owner બનાવવા માટે (ફક્ત એક જ વાર)
+router.post('/create-owner', async (req, res) => {
+  try {
+    const { name, email, phone, password } = req.body;
+
+    const existingUser = await User.findOne({ $or: [{ email }, { phone }] });
+    if (existingUser) return res.status(400).json({ message: 'User already exists' });
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const owner = await User.create({
+      name,
+      email,
+      phone,
+      password: hashedPassword,
+      role: 'owner',
+    });
+
+    res.status(201).json({ message: 'Owner created successfully', owner });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// બધા ઓનર્સની યાદી મેળવવા માટે
+router.get('/owners', async (req, res) => {
+  try {
+    const owners = await User.find({ role: 'owner' }).select('-password');
+    res.json({ data: owners });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // Login API
 router.post('/login', async (req, res) => {
   try {
@@ -66,7 +100,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// 👇 FCM ટોકન અપડેટ કરવા માટેનું API
+// FCM ટોકન અપડેટ કરવા માટેનું API
 router.put('/fcm-token', async (req, res) => {
   try {
     const { fcmToken } = req.body;

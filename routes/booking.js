@@ -188,4 +188,19 @@ router.put('/cancel/:id', async (req, res) => {
   }
 });
 
+// Owner ના ટર્ફની બુકિંગ જોવા માટે
+router.get('/owner/:ownerId', async (req, res) => {
+  try {
+    const turfs = await Turf.find({ ownerId: req.params.ownerId });
+    const turfIds = turfs.map(t => t._id);
+
+    const bookings = await Booking.find({ turfId: { $in: turfIds } })
+      .sort({ createdAt: -1 });
+
+    res.json({ data: bookings, turfs });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;
