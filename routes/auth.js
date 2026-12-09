@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const bcrypt = require('bcryptjs'); // (પાસવર્ડ એન્ક્રિપ્ટ કરવા માટે પછી ઇન્સ્ટોલ કરીશું)
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
@@ -9,11 +9,9 @@ router.post('/register', async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    // ચેક કરો કે યુઝર પહેલેથી છે કે નહીં
     const existingUser = await User.findOne({ $or: [{ email }, { phone }] });
     if (existingUser) return res.status(400).json({ message: 'Email or Phone already exists' });
 
-    // પાસવર્ડ હેશ કરો
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
@@ -31,12 +29,10 @@ router.post('/register', async (req, res) => {
 });
 
 // Login API
-// Login API
 router.post('/login', async (req, res) => {
   try {
-    const { identifier, password } = req.body; // 👈 'phone' ની જગ્યાએ 'identifier' લઈશું
+    const { identifier, password } = req.body;
 
-    // ચેક કરો કે ઇનપુટ ઇમેઇલ છે કે ફોન નંબર
     const user = await User.findOne({
       $or: [
         { email: identifier }, 
@@ -49,7 +45,6 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // ટોકન બનાવો
     const token = jwt.sign(
       { id: user._id, role: user.role },
       process.env.JWT_SECRET,
@@ -66,6 +61,19 @@ router.post('/login', async (req, res) => {
         role: user.role
       }
     });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// 👇 FCM ટોકન અપડેટ કરવા માટેનું API
+router.put('/fcm-token', async (req, res) => {
+  try {
+    const { fcmToken } = req.body;
+    // (અહીં તમે JWT થી યુઝર ID લેશો)
+    const mockUserId = "6543a1b2c3d4e5f6a7b8c9d0";
+    await User.findByIdAndUpdate(mockUserId, { fcmToken });
+    res.json({ message: 'FCM token updated' });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
