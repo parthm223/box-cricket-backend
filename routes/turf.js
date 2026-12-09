@@ -17,6 +17,8 @@ router.post('/', async (req, res) => {
   try {
     const { name, address, morningPrice, eveningPrice, ownerId } = req.body;
     
+    console.log('📥 Received turf data:', req.body); // 👈 ડિબગ લોગ
+
     if (!name || !address || !morningPrice || !eveningPrice) {
       return res.status(400).json({ message: 'Name, address, morning price and evening price are required' });
     }
@@ -27,28 +29,25 @@ router.post('/', async (req, res) => {
     }
 
     const turf = await Turf.create({
-      ...req.body,
-      ownerId: ownerId || null, // 👈 Owner ID સેવ કરો
-      basePrice: req.body.basePrice || morningPrice,
+      name,
+      address,
+      description: req.body.description || '',
+      morningPrice: Number(morningPrice),
+      eveningPrice: Number(eveningPrice),
+      basePrice: Number(morningPrice),
+      ownerId: ownerId || null,
     });
+    
+    console.log('✅ Turf created:', turf); // 👈 ડિબગ લોગ
     
     res.status(201).json({ message: 'Turf created successfully', data: turf });
   } catch (error) {
+    console.error('❌ Error creating turf:', error); // 👈 ડિબગ લોગ
     res.status(500).json({ message: error.message });
   }
 });
 
-// 3. ચોક્કસ ઓનરના ટર્ફ જોવા માટે
-router.get('/owner/:ownerId', async (req, res) => {
-  try {
-    const turfs = await Turf.find({ ownerId: req.params.ownerId, isActive: true });
-    res.json({ data: turfs });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-});
-
-// ટર્ફ અપડેટ કરવા માટે
+// 3. ટર્ફ અપડેટ કરવા માટે
 router.put('/:id', async (req, res) => {
   try {
     const { name, address, morningPrice, eveningPrice, ownerId } = req.body;
@@ -60,9 +59,13 @@ router.put('/:id', async (req, res) => {
     const turf = await Turf.findByIdAndUpdate(
       req.params.id,
       {
-        ...req.body,
+        name,
+        address,
+        description: req.body.description || '',
+        morningPrice: Number(morningPrice),
+        eveningPrice: Number(eveningPrice),
+        basePrice: Number(morningPrice),
         ownerId: ownerId || null,
-        basePrice: morningPrice || req.body.basePrice,
       },
       { new: true }
     );
