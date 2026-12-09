@@ -47,6 +47,16 @@ router.post('/', async (req, res) => {
   }
 });
 
+router.get('/', async (req, res) => {
+  try {
+    const turfs = await Turf.find({ isActive: true })
+      .populate('ownerId', 'name phone'); // 👈 Owner નું નામ અને ફોન લાવો
+    res.json({ data: turfs });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 // 3. ટર્ફ અપડેટ કરવા માટે
 router.put('/:id', async (req, res) => {
   try {
