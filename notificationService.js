@@ -1,7 +1,19 @@
 const admin = require('firebase-admin');
 
-// સર્વિસ એકાઉન્ટ લોડ કરો
-const serviceAccount = require('./firebase-service-account.json');
+// સર્વિસ એકાઉન્ટ લોડ કરો (Environment Variable માંથી)
+let serviceAccount;
+
+if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+  try {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  } catch (e) {
+    // જો JSON.parse ફેલ થાય, તો એ ઑબ્જેક્ટ પહેલેથી છે
+    serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT;
+  }
+} else {
+  // લોકલ ડેવલપમેન્ટ માટે ફાઇલમાંથી લોડ કરો
+  serviceAccount = require('./firebase-service-account.json');
+}
 
 // એક જ વાર ઇનિશિયલાઇઝ કરો
 try {
