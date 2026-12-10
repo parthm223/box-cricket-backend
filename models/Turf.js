@@ -15,6 +15,8 @@ const turfSchema = new mongoose.Schema({
   rating: { type: Number, default: 0 },
   reviewCount: { type: Number, default: 0 },
   ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  upiId: { type: String, default: null },      // UPI ID
+  qrCodeUrl: { type: String, default: null },  // QR Code Image URL
 }, { timestamps: true });
 
 module.exports = mongoose.model('Turf', turfSchema);
