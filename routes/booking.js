@@ -203,4 +203,17 @@ router.get('/owner/:ownerId', async (req, res) => {
   }
 });
 
+// 6. બુકિંગ ડિલીટ કરવા માટેનું API
+router.delete('/:id', async (req, res) => {
+  try {
+    const booking = await Booking.findByIdAndDelete(req.params.id);
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+    res.json({ message: 'Booking deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;
