@@ -6,6 +6,7 @@ require('dotenv').config({ path: './config.env' }); // અહીં ધ્યા
 const authRoutes = require('./routes/auth');
 const turfRoutes = require('./routes/turf');
 const bookingRoutes = require('./routes/booking');
+const matchRoutes = require('./routes/match');
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Backend is running perfectly!' });
 });
 
+app.use('/api/matches', matchRoutes);
 // Database Connection
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => {
